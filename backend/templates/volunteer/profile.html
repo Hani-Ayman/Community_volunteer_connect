@@ -1,0 +1,766 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - VolunteerConnect{% endblock %}
+
+{% block main_class %}py-4{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 fw-bold mb-0">My Profile</h1>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <form method="POST" action="{{ url_for('volunteer.profile') }}" id="profileForm">
+        <div class="row">
+            <!-- Left Column - Personal Info -->
+            <div class="col-lg-8">
+                <!-- Personal Information Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-person-circle me-2"></i>Personal Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">First Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="first_name" 
+                                       value="{{ volunteer.first_name }}"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Last Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="last_name" 
+                                       value="{{ volunteer.last_name }}"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email Address</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       value="{{ current_user.email }}"
+                                       disabled>
+                                <small class="form-text text-muted">Contact support to change email</small>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Phone Number</label>
+                                <input type="tel" 
+                                       class="form-control" 
+                                       name="phone" 
+                                       value="{{ volunteer.phone or '' }}"
+                                       placeholder="(123) 456-7890">
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Date of Birth</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       name="date_of_birth" 
+                                       value="{{ volunteer.date_of_birth or '' }}"
+                                       max="{{ today }}">
+                                {% if volunteer.age %}
+                                <small class="form-text text-muted">Age: {{ volunteer.age }} years</small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Availability</label>
+                                <select class="form-select" name="availability">
+                                    <option value="flexible" {% if volunteer.availability == 'flexible' %}selected{% endif %}>Flexible</option>
+                                    <option value="weekends" {% if volunteer.availability == 'weekends' %}selected{% endif %}>Weekends</option>
+                                    <option value="weekdays" {% if volunteer.availability == 'weekdays' %}selected{% endif %}>Weekdays</option>
+                                    <option value="evenings" {% if volunteer.availability == 'evenings' %}selected{% endif %}>Evenings</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Bio / About You</label>
+                                <textarea class="form-control" 
+                                          name="bio" 
+                                          rows="4"
+                                          placeholder="Tell us about yourself, your interests, and why you volunteer...">{{ volunteer.bio or '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Location Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>Location
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">City *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="city" 
+                                       value="{{ volunteer.city }}"
+                                       required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">State *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="state" 
+                                       value="{{ volunteer.state }}"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Zip Code</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="zip_code" 
+                                       value="{{ volunteer.zip_code or '' }}"
+                                       placeholder="10001">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Skills Card - Keep everything inside -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-tools me-2"></i>Skills & Expertise
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Skills selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Select Your Skills</label>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                <div class="row" id="skillsContainer">
+                                    {% for skill in all_skills %}
+                                    <div class="col-md-6 mb-2 skill-item" 
+                                        data-category="{{ skill.category }}" 
+                                        data-name="{{ skill.name|lower }}">
+                                        <div class="form-check">
+                                            <input class="form-check-input skill-checkbox" 
+                                                type="checkbox" 
+                                                value="{{ skill.id }}" 
+                                                id="skill_{{ skill.id }}"
+                                                {% if skill in volunteer.skills %}checked{% endif %}>
+                                            <label class="form-check-label" for="skill_{{ skill.id }}">
+                                                {{ skill.name }}
+                                                {% if skill.category %}
+                                                <small class="text-muted">({{ skill.category }})</small>
+                                                {% endif %}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <input type="hidden" name="skills" id="selectedSkills" value="[]">
+                            <small class="form-text text-muted">Check all skills that apply to you</small>
+                        </div>
+                        
+                        <!-- Add Custom Skill -->
+                        <div class="mt-4 border-top pt-4">
+                            <label class="form-label fw-semibold">Can't find a skill? Add it:</label>
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-6">
+                                    <input type="text" 
+                                        class="form-control" 
+                                        id="customSkillName" 
+                                        placeholder="Enter skill name">
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" id="customSkillCategory">
+                                        <option value="Other">General</option>
+                                        <option value="Education">Education</option>
+                                        <option value="Healthcare">Healthcare</option>
+                                        <option value="Environment">Environment</option>
+                                        <option value="Technology">Technology</option>
+                                        <option value="Creative">Creative</option>
+                                        <option value="Administrative">Administrative</option>
+                                        <option value="Communication">Communication</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100" onclick="addCustomSkill()">
+                                        <i class="bi bi-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="hidden" name="custom_skills" id="customSkills" value="[]">
+                        </div>
+                        
+                        <!-- Selected Skills Display -->
+                        <div class="mt-4">
+                            <label class="form-label fw-semibold">Selected Skills:</label>
+                            <div class="border rounded p-3 bg-light">
+                                <div id="selectedSkillsDisplay" class="d-flex flex-wrap gap-2">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+
+            
+            <!-- Right Column - Stats & Actions -->
+            <div class="col-lg-4">
+                <!-- Profile Summary Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body text-center">
+                        <div class="mb-4">
+                            {% if volunteer.profile_picture_url %}
+                            <img src="{{ volunteer.profile_picture_url }}" 
+                                 class="rounded-circle" 
+                                 width="120" 
+                                 height="120"
+                                 alt="{{ volunteer.full_name }}">
+                            {% else %}
+                            <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center" 
+                                 style="width: 120px; height: 120px;">
+                                <i class="bi bi-person fs-1 text-primary"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h5 class="fw-bold mb-2">{{ volunteer.full_name }}</h5>
+                        <p class="text-muted mb-4">
+                            <i class="bi bi-geo-alt me-1"></i>{{ volunteer.city }}, {{ volunteer.state }}
+                        </p>
+                        
+                        <!-- Skills Summary -->
+                        <div class="mb-4">
+                            <div class="fw-semibold mb-2">Skills Summary</div>
+                            <div class="d-flex flex-wrap gap-1 justify-content-center">
+                                {% if volunteer.skills %}
+                                    {% for skill in volunteer.skills[:5] %}
+                                    <span class="badge bg-primary bg-opacity-25 text-primary">{{ skill.name }}</span>
+                                    {% endfor %}
+                                    {% if volunteer.skills|length > 5 %}
+                                    <span class="badge bg-secondary">+{{ volunteer.skills|length - 5 }} more</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted small">No skills added</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row text-center mb-4">
+                            <div class="col-6">
+                                <div class="fs-4 fw-bold text-primary">{{ "%.1f"|format(volunteer.total_hours_volunteered) }}</div>
+                                <div class="text-muted small">Total Hours</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fs-4 fw-bold text-success">{{ past_signups|length if past_signups else 0 }}</div>
+                                <div class="text-muted small">Opportunities</div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-camera me-2"></i>Change Photo
+                        </button>
+                    </div>
+                </div>
+                <!-- Simple form approach -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body text-center">
+        <div class="mb-4">
+            {% if volunteer.profile_picture_url %}
+            <img src="{{ url_for('static', filename='uploads/profiles/' + volunteer.profile_picture_url) }}" 
+                 class="rounded-circle border" 
+                 width="150" 
+                 height="150"
+                 alt="{{ volunteer.full_name }}"
+                 style="object-fit: cover;">
+            {% else %}
+            <div class="rounded-circle border d-inline-flex align-items-center justify-content-center bg-light" 
+                 style="width: 150px; height: 150px; font-size: 60px;">
+                <i class="bi bi-person text-muted"></i>
+            </div>
+            {% endif %}
+        </div>
+        
+        <form method="POST" action="{{ url_for('volunteer.profile') }}" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="profile_picture" class="form-label">Upload Profile Picture</label>
+                <input type="file" 
+                       class="form-control" 
+                       id="profile_picture" 
+                       name="profile_picture" 
+                       accept="image/*">
+                <small class="form-text text-muted">
+                    Max size: 5MB. Supported: JPG, PNG, GIF
+                </small>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary" name="action" value="upload_picture">
+                    <i class="bi bi-upload me-2"></i>Upload Photo
+                </button>
+                
+                {% if volunteer.profile_picture_url %}
+                <button type="submit" class="btn btn-outline-danger" name="action" value="remove_picture">
+                    <i class="bi bi-trash me-2"></i>Remove Photo
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+                <!-- Profile Completion -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h6 class="fw-bold mb-0">Profile Completion</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            {% set total_fields = 10 %}
+                            {% set completed_fields = 0 %}
+                            
+                            {# Field 1: Name #}
+                            {% if volunteer.first_name and volunteer.last_name %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 2: Phone #}
+                            {% if volunteer.phone %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 3: Date of Birth #}
+                            {% if volunteer.date_of_birth %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 4: Bio #}
+                            {% if volunteer.bio and volunteer.bio|length > 20 %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 5: Location #}
+                            {% if volunteer.city and volunteer.state %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 6: Availability #}
+                            {% if volunteer.availability and volunteer.availability != 'flexible' %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 7: Skills (minimum 3 skills) #}
+                            {% if volunteer.skills and volunteer.skills|length >= 3 %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 8: Profile Picture #}
+                            {% if volunteer.profile_picture_url %} 
+                                {% set completed_fields = completed_fields + 1 %} 
+                            {% endif %}
+                            
+                            {# Field 9: Emergency Contact (optional bonus) #}
+                            {# Remove if you don't have this field #}
+                            
+                            {# Field 10: Interests (optional bonus) #}
+                            {# Remove if you don't have this field #}
+                            
+                            {# Calculate percentage #}
+                            {% set completion_percentage = (completed_fields / 8 * 100)|round|int %}
+                            {% set completion_percentage = [completion_percentage, 100]|min %}
+                            
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="fw-semibold">{{ completion_percentage }}% Complete</small>
+                                <small class="text-muted">{{ completed_fields }}/8</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success" style="width: {{ completion_percentage }}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="list-group list-group-flush small">
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.first_name and volunteer.last_name %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Full Name
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.phone %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Phone Number
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.date_of_birth %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Date of Birth
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.bio and volunteer.bio|length > 20 %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Bio (20+ chars)
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.city and volunteer.state %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                City & State
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.availability and volunteer.availability != 'flexible' %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Specific Availability
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.skills and volunteer.skills|length >= 3 %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Skills (3+ skills)
+                            </div>
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <i class="bi {% if volunteer.profile_picture_url %}bi-check-circle-fill text-success{% else %}bi-circle{% endif %} me-2"></i>
+                                Profile Photo
+                            </div>
+                        </div>
+                    </div>
+                </div> 
+                <!-- Action Buttons -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-save me-2"></i>Save Changes
+                        </button>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                                <i class="bi bi-trash me-2"></i>Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone.
+                </div>
+                <p>Are you sure you want to delete your account? This will:</p>
+                <ul>
+                    <li>Permanently delete your profile</li>
+                    <li>Cancel all your upcoming signups</li>
+                    <li>Remove your volunteer history</li>
+                </ul>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmDelete">
+                    <label class="form-check-label" for="confirmDelete">
+                        I understand this action is permanent
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" disabled id="deleteAccountBtn">
+                    Delete My Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Initialize today's date for max date of birth
+const today = new Date().toISOString().split('T')[0];
+document.querySelector('input[name="date_of_birth"]').setAttribute('max', today);
+
+// Skills Management
+let selectedSkills = [];
+
+// Initialize from existing skills
+document.addEventListener('DOMContentLoaded', function() {
+    // Get already selected skills from checkboxes
+    const checkedBoxes = document.querySelectorAll('.skill-checkbox:checked');
+    checkedBoxes.forEach(checkbox => {
+        selectedSkills.push(checkbox.value);
+    });
+    
+    // Initialize display
+    updateSelectedSkills();
+});
+
+// Toggle skill selection
+function toggleSkill(skillId) {
+    const index = selectedSkills.indexOf(skillId);
+    if (index === -1) {
+        selectedSkills.push(skillId);
+    } else {
+        selectedSkills.splice(index, 1);
+    }
+    updateSelectedSkills();
+}
+
+// Update selected skills display
+function updateSelectedSkillsDisplay() {
+    const display = document.getElementById('selectedSkillsDisplay');
+    display.innerHTML = '';
+    
+    if (selectedSkills.length === 0) {
+        display.innerHTML = '<p class="text-muted mb-0">No skills selected yet.</p>';
+        return;
+    }
+    
+    selectedSkills.forEach(skillId => {
+        const checkbox = document.querySelector(`#skill_${skillId}`);
+        if (checkbox) {
+            const label = checkbox.nextElementSibling.textContent.split(' (')[0];
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-primary p-2';
+            badge.textContent = label;
+            display.appendChild(badge);
+        }
+    });
+}
+
+// Add event listeners to checkboxes
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.skill-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            toggleSkill(this.value);
+        });
+    });
+});
+
+// In your addCustomSkill() function
+function addCustomSkill() {
+    const skillName = document.getElementById('customSkillName').value.trim();
+    const skillCategory = document.getElementById('customSkillCategory').value;
+    
+    if (!skillName || !skillCategory) {
+        alert('Please enter both skill name and category');
+        return;
+    }
+    
+    // Create a temporary ID (use a timestamp)
+    const tempId = 'temp_' + Date.now();
+    
+    // Add to visual list immediately
+    const skillsContainer = document.getElementById('skillsContainer');
+    
+    const newSkillHtml = `
+        <div class="col-md-6 mb-2 skill-item" data-category="${skillCategory}" data-name="${skillName.toLowerCase()}">
+            <div class="form-check">
+                <input class="form-check-input skill-checkbox" 
+                       type="checkbox" 
+                       value="${tempId}" 
+                       id="skill_${tempId}"
+                       checked
+                       data-custom="true"
+                       data-name="${skillName}"
+                       data-category="${skillCategory}">
+                <label class="form-check-label" for="skill_${tempId}">
+                    ${skillName}
+                    <small class="text-muted">(${skillCategory})</small>
+                </label>
+            </div>
+        </div>
+    `;
+    
+    skillsContainer.insertAdjacentHTML('beforeend', newSkillHtml);
+    
+    // Add to selected skills
+    selectedSkills.push(tempId);
+    updateSelectedSkills();
+    
+    // Clear inputs
+    document.getElementById('customSkillName').value = '';
+    document.getElementById('customSkillCategory').value = '';
+    
+    // Re-filter to show the new skill
+    filterSkills();
+}
+
+// Update the updateSelectedSkills() function
+function updateSelectedSkills() {
+    // Separate regular and custom skills
+    const regularSkills = [];
+    const customSkills = [];
+    
+    // Process all selected skills
+    selectedSkills.forEach(skillIdentifier => {
+        const checkbox = document.querySelector(`#skill_${skillIdentifier}`);
+        if (checkbox) {
+            if (checkbox.getAttribute('data-custom') === 'true') {
+                // It's a custom skill
+                customSkills.push({
+                    name: checkbox.getAttribute('data-name'),
+                    category: checkbox.getAttribute('data-category')
+                });
+            } else {
+                // It's a regular skill (database ID)
+                regularSkills.push(parseInt(skillIdentifier));
+            }
+        }
+    });
+    
+    // Update hidden inputs
+    document.getElementById('selectedSkills').value = JSON.stringify(regularSkills);
+    document.getElementById('customSkills').value = JSON.stringify(customSkills);
+    
+    // Update display
+    updateSelectedSkillsDisplay();
+}
+
+
+
+// Toggle skill selection
+function toggleSkill(skillId) {
+    const index = selectedSkills.indexOf(skillId);
+    if (index === -1) {
+        selectedSkills.push(skillId);
+    } else {
+        selectedSkills.splice(index, 1);
+    }
+    updateSelectedSkills();
+}
+
+// Remove skill
+function removeSkill(skillId) {
+    const checkbox = document.querySelector(`#skill_${skillId}`);
+    if (checkbox) {
+        checkbox.checked = false;
+    }
+    toggleSkill(skillId);
+}
+
+// Filter skills by search and category
+function filterSkills() {
+    const searchTerm = skillsSearch.value.toLowerCase();
+    const category = categoryFilter.value;
+    
+    skillItems.forEach(item => {
+        const skillName = item.getAttribute('data-name');
+        const skillCategory = item.getAttribute('data-category');
+        
+        const matchesSearch = skillName.includes(searchTerm);
+        const matchesCategory = !category || skillCategory === category;
+        
+        if (matchesSearch && matchesCategory) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// Event listeners
+skillCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        toggleSkill(parseInt(this.value));
+    });
+});
+
+skillsSearch.addEventListener('input', filterSkills);
+categoryFilter.addEventListener('change', filterSkills);
+
+// Toggle proficiency section
+showProficiency.addEventListener('change', function() {
+    proficiencySection.style.display = this.checked ? 'block' : 'none';
+    
+    if (this.checked) {
+        // Populate proficiency fields for selected skills
+        updateProficiencyFields();
+    }
+});
+
+// Update proficiency fields
+function updateProficiencyFields() {
+    const proficiencyFields = document.getElementById('proficiencyFields');
+    proficiencyFields.innerHTML = '';
+    
+    selectedSkills.forEach(skillId => {
+        const checkbox = document.querySelector(`#skill_${skillId}`);
+        if (checkbox) {
+            const label = checkbox.nextElementSibling.textContent.split(' (')[0];
+            
+            const field = document.createElement('div');
+            field.className = 'mb-3';
+            field.innerHTML = `
+                <label class="form-label small fw-semibold">${label}</label>
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        <select class="form-select form-select-sm" name="proficiency_${skillId}">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <input type="number" 
+                               class="form-control form-control-sm" 
+                               name="experience_${skillId}" 
+                               placeholder="Years" 
+                               min="0" 
+                               max="50">
+                    </div>
+                </div>
+            `;
+            proficiencyFields.appendChild(field);
+        }
+    });
+}
+
+// Form validation
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    const city = document.querySelector('input[name="city"]').value;
+    const state = document.querySelector('input[name="state"]').value;
+    
+    if (!city || !state) {
+        e.preventDefault();
+        alert('Please fill in both City and State fields.');
+        return;
+    }
+    
+    if (selectedSkills.length === 0) {
+        if (!confirm('You haven\'t selected any skills. Are you sure you want to continue?')) {
+            e.preventDefault();
+            return;
+        }
+    }
+    
+    // Update hidden input one more time before submission
+    updateSelectedSkills();
+});
+
+// Delete account confirmation
+document.getElementById('confirmDelete').addEventListener('change', function() {
+    document.getElementById('deleteAccountBtn').disabled = !this.checked;
+});
+
+// Initialize selected skills display
+updateSelectedSkills();
+</script>
+{% endblock %}
+{% endblock %}

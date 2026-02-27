@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block title %}Create Opportunity - VolunteerConnect{% endblock %}
+
+{% block main_class %}py-4{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 fw-bold mb-2">Create New Opportunity</h1>
+                    <p class="text-muted mb-0">Post a new volunteering opportunity for volunteers</p>
+                </div>
+                <a href="{{ url_for('organization.opportunities') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Opportunities
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <form method="POST" action="{{ url_for('organization.create_opportunity') }}" novalidate>
+        {{ form.hidden_tag() if form }}
+        
+        <div class="row">
+            <!-- Left Column - Basic Info -->
+            <div class="col-lg-8">
+                <!-- Basic Information Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-card-text me-2"></i>Basic Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Title *</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="title" 
+                                   value="{{ form_data.title if form_data else '' }}"
+                                   placeholder="e.g., Park Cleanup Day, Food Bank Assistant"
+                                   required>
+                            <small class="form-text text-muted">
+                                Be specific and descriptive to attract the right volunteers
+                            </small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Description *</label>
+                            <textarea class="form-control" 
+                                      name="description" 
+                                      rows="5"
+                                      placeholder="Describe the opportunity in detail. Include what volunteers will do, who they'll help, and what impact they'll make..."
+                                      required>{{ form_data.description if form_data else '' }}</textarea>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Category</label>
+                                <select class="form-select" name="category_id">
+                                    <option value="">Select a category</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}" 
+                                            {% if form_data and form_data.category_id == category.id %}selected{% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Required Skills</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="required_skills" 
+                                       value="{{ form_data.required_skills if form_data else '' }}"
+                                       placeholder="e.g., Gardening, Teaching, First Aid">
+                                <small class="form-text text-muted">
+                                    Separate skills with commas
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Location Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>Location
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Address *</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="address" 
+                                   value="{{ form_data.address if form_data else '' }}"
+                                   placeholder="Street address where volunteers should meet"
+                                   required>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">City *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="city" 
+                                       value="{{ form_data.city if form_data else '' }}"
+                                       required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">State *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="state" 
+                                       value="{{ form_data.state if form_data else '' }}"
+                                       required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Zip Code</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="zip_code" 
+                                       value="{{ form_data.zip_code if form_data else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dates & Times Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-calendar me-2"></i>Dates & Times
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Start Date & Time *</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       name="start_date" 
+                                       value="{{ form_data.start_date if form_data else '' }}"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">End Date & Time *</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       name="end_date" 
+                                       value="{{ form_data.end_date if form_data else '' }}"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Application Deadline (Optional)</label>
+                                <input type="datetime-local" 
+                                       class="form-control" 
+                                       name="application_deadline" 
+                                       value="{{ form_data.application_deadline if form_data else '' }}">
+                                <small class="form-text text-muted">
+                                    Last date volunteers can apply
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Requirements & Actions -->
+            <div class="col-lg-4">
+                <!-- Requirements Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-clipboard-check me-2"></i>Requirements
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Volunteers Needed *</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   name="volunteers_needed" 
+                                   value="{{ form_data.volunteers_needed if form_data else '5' }}"
+                                   min="1" 
+                                   max="1000"
+                                   required>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Minimum Age</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       name="min_age" 
+                                       value="{{ form_data.min_age if form_data else '16' }}"
+                                       min="16" 
+                                       max="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Maximum Age (Optional)</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       name="max_age" 
+                                       value="{{ form_data.max_age if form_data else '' }}"
+                                       min="16" 
+                                       max="100">
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   name="background_check_required" 
+                                   id="background_check"
+                                   {% if form_data and form_data.background_check_required %}checked{% endif %}>
+                            <label class="form-check-label" for="background_check">
+                                Background check required
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   name="recurring" 
+                                   id="recurring"
+                                   {% if form_data and form_data.recurring %}checked{% endif %}>
+                            <label class="form-check-label" for="recurring">
+                                This is a recurring opportunity
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Information Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-person-lines-fill me-2"></i>Contact Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Contact Person (Optional)</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="contact_person" 
+                                   value="{{ form_data.contact_person if form_data else '' }}"
+                                   placeholder="Name of person volunteers can contact">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Contact Email (Optional)</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   name="contact_email" 
+                                   value="{{ form_data.contact_email if form_data else '' }}"
+                                   placeholder="Email for volunteer questions">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Contact Phone (Optional)</label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   name="contact_phone" 
+                                   value="{{ form_data.contact_phone if form_data else '' }}"
+                                   placeholder="Phone number for volunteer questions">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions Card -->
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" 
+                                   type="checkbox" 
+                                   name="publish_immediately" 
+                                   id="publish_immediately">
+                            <label class="form-check-label fw-semibold" for="publish_immediately">
+                                Publish immediately
+                            </label>
+                            <small class="form-text text-muted d-block">
+                                If unchecked, opportunity will be saved as draft
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-save me-2"></i>Save Opportunity
+                        </button>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('organization.opportunities') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="alert alert-info small">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Tips for a great opportunity:</strong>
+                            <ul class="mb-0 mt-2 ps-3">
+                                <li>Be clear about time commitment</li>
+                                <li>List specific skills needed</li>
+                                <li>Include parking/transport info</li>
+                                <li>Mention what to wear/bring</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% block scripts %}
+<script>
+// Set default datetime values to tomorrow
+document.addEventListener('DOMContentLoaded', function() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    const formatDateTime = (date) => {
+        return date.toISOString().slice(0, 16);
+    };
+    
+    // Set default start date to tomorrow 9 AM
+    const startDateInput = document.querySelector('input[name="start_date"]');
+    if (startDateInput && !startDateInput.value) {
+        const startDate = new Date(tomorrow);
+        startDate.setHours(9, 0, 0, 0);
+        startDateInput.value = formatDateTime(startDate);
+    }
+    
+    // Set default end date to tomorrow 12 PM
+    const endDateInput = document.querySelector('input[name="end_date"]');
+    if (endDateInput && !endDateInput.value) {
+        const endDate = new Date(tomorrow);
+        endDate.setHours(12, 0, 0, 0);
+        endDateInput.value = formatDateTime(endDate);
+    }
+    
+    // Set application deadline to today 5 PM
+    const deadlineInput = document.querySelector('input[name="application_deadline"]');
+    if (deadlineInput && !deadlineInput.value) {
+        const deadline = new Date();
+        deadline.setHours(17, 0, 0, 0);
+        deadlineInput.value = formatDateTime(deadline);
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const startDate = new Date(document.querySelector('input[name="start_date"]').value);
+    const endDate = new Date(document.querySelector('input[name="end_date"]').value);
+    
+    if (endDate <= startDate) {
+        e.preventDefault();
+        alert('End date must be after start date.');
+        return false;
+    }
+    
+    const deadlineInput = document.querySelector('input[name="application_deadline"]');
+    if (deadlineInput.value) {
+        const deadline = new Date(deadlineInput.value);
+        if (deadline > startDate) {
+            e.preventDefault();
+            alert('Application deadline must be before the start date.');
+            return false;
+        }
+    }
+    
+    return true;
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}My Signups - VolunteerConnect{% endblock %}
+
+{% block main_class %}py-4{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 fw-bold mb-2">My Signups</h1>
+                    <p class="text-muted mb-0">Track and manage your volunteer opportunities</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Find More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Status Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('volunteer.signups') }}" 
+                   class="btn btn-{% if not status_filter %}primary{% else %}outline-primary{% endif %}">
+                    All Signups
+                </a>
+                <a href="{{ url_for('volunteer.signups') }}?status=pending" 
+                   class="btn btn-{% if status_filter == 'pending' %}warning{% else %}outline-warning{% endif %}">
+                    <i class="bi bi-clock me-1"></i>Pending
+                </a>
+                <a href="{{ url_for('volunteer.signups') }}?status=confirmed" 
+                   class="btn btn-{% if status_filter == 'confirmed' %}success{% else %}outline-success{% endif %}">
+                    <i class="bi bi-check-circle me-1"></i>Confirmed
+                </a>
+                <a href="{{ url_for('volunteer.signups') }}?status=attended" 
+                   class="btn btn-{% if status_filter == 'attended' %}info{% else %}outline-info{% endif %}">
+                    <i class="bi bi-calendar-check me-1"></i>Attended
+                </a>
+                <a href="{{ url_for('volunteer.signups') }}?status=cancelled" 
+                   class="btn btn-{% if status_filter == 'cancelled' %}secondary{% else %}outline-secondary{% endif %}">
+                    <i class="bi bi-x-circle me-1"></i>Cancelled
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Signups Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-calendar-week me-2"></i>
+                {% if status_filter %}
+                    {{ status_filter|title }} Signups
+                {% else %}
+                    All Signups
+                {% endif %}
+                <span class="badge bg-primary ms-2">{{ signups|length }}</span>
+            </h5>
+        </div>
+        
+        <div class="card-body">
+            {% if signups %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Opportunity</th>
+                            <th>Organization</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Hours</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for signup in signups %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <a href="{{ url_for('volunteer.view_opportunity', opportunity_id=signup.opportunity.id) }}" 
+                                       class="fw-bold text-decoration-none">
+                                        {{ signup.opportunity.title }}
+                                    </a>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-geo-alt me-1"></i>
+                                        {{ signup.opportunity.city }}, {{ signup.opportunity.state }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if signup.opportunity.organization.logo_url %}
+                                    <img src="{{ signup.opportunity.organization.logo_url }}" 
+                                         class="rounded-circle me-2" 
+                                         width="30" 
+                                         height="30"
+                                         alt="{{ signup.opportunity.organization.org_name }}">
+                                    {% endif %}
+                                    <span>{{ signup.opportunity.organization.org_name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <div class="fw-semibold">{{ signup.opportunity.start_date.strftime('%b %d, %Y') }}</div>
+                                    <div class="text-muted small">
+                                        {{ signup.opportunity.start_date.strftime('%I:%M %p') }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if signup.status == 'pending' %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock me-1"></i>Pending
+                                </span>
+                                {% elif signup.status == 'confirmed' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Confirmed
+                                </span>
+                                {% elif signup.status == 'attended' %}
+                                <span class="badge bg-info">
+                                    <i class="bi bi-calendar-check me-1"></i>Attended
+                                </span>
+                                {% elif signup.status == 'cancelled' %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle me-1"></i>Cancelled
+                                </span>
+                                {% endif %}
+                                <div class="text-muted small mt-1">
+                                    Signed up: {{ signup.signup_date.strftime('%b %d') }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if signup.hours_volunteered %}
+                                <span class="fw-bold">{{ signup.hours_volunteered }} hrs</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                            type="button" 
+                                            data-bs-toggle="dropdown">
+                                        Actions
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" 
+                                               href="{{ url_for('volunteer.view_opportunity', opportunity_id=signup.opportunity.id) }}">
+                                                <i class="bi bi-eye me-2"></i>View Details
+                                            </a>
+                                        </li>
+                                        
+                                        {% if signup.status in ['pending', 'confirmed'] %}
+                                        <li>
+                                            <button class="dropdown-item text-danger" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#cancelModal{{ signup.id }}">
+                                                <i class="bi bi-x-circle me-2"></i>Cancel Signup
+                                            </button>
+                                        </li>
+                                        {% endif %}
+                                        
+                                        {% if signup.status == 'attended' %}
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <i class="bi bi-star me-2"></i>Leave Review
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item" 
+                                               href="{{ url_for('organization.view_opportunity', opportunity_id=signup.opportunity.id) }}">
+                                                <i class="bi bi-building me-2"></i>Organization Page
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- Cancel Modal for each signup -->
+                        <div class="modal fade" id="cancelModal{{ signup.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Cancel Signup</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="alert alert-warning">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            Are you sure you want to cancel your signup for 
+                                            <strong>{{ signup.opportunity.title }}</strong>?
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">Reason for cancellation (optional)</label>
+                                            <textarea class="form-control" 
+                                                      id="cancelReason{{ signup.id }}" 
+                                                      rows="3"
+                                                      placeholder="Please let us know why you're cancelling..."></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            Keep Signup
+                                        </button>
+                                        <button type="button" 
+                                                class="btn btn-danger"
+                                                onclick="cancelSignup({{ signup.id }})">
+                                            Cancel Signup
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Summary Stats -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body text-center py-3">
+                            <div class="fs-3 fw-bold text-primary">
+                                {{ signups|selectattr('status', 'equalto', 'attended')|list|length }}
+                            </div>
+                            <div class="text-muted">Completed</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body text-center py-3">
+                            <div class="fs-3 fw-bold text-success">
+                                {{ signups|selectattr('status', 'in', ['pending', 'confirmed'])|list|length }}
+                            </div>
+                            <div class="text-muted">Upcoming</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body text-center py-3">
+                            <div class="fs-3 fw-bold text-warning">
+                                {{ signups|selectattr('status', 'equalto', 'cancelled')|list|length }}
+                            </div>
+                            <div class="text-muted">Cancelled</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- No Signups -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-calendar-x text-muted fs-1"></i>
+                </div>
+                <h4 class="fw-bold mb-3">No signups found</h4>
+                <p class="text-muted mb-4">
+                    {% if status_filter %}
+                    You don't have any {{ status_filter }} signups.
+                    {% else %}
+                    You haven't signed up for any opportunities yet.
+                    {% endif %}
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>Find Opportunities
+                    </a>
+                    <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+async function cancelSignup(signupId) {
+    const reason = document.getElementById(`cancelReason${signupId}`)?.value || '';
+    
+    try {
+        const response = await fetch(`/volunteer/signup/${signupId}/cancel`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ reason: reason })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // FIX: Properly close the modal
+            const modalElement = document.getElementById(`cancelModal${signupId}`);
+            
+            // Check if modal instance exists
+            let modal = bootstrap.Modal.getInstance(modalElement);
+            if (modal) {
+                modal.hide();
+            } else {
+                // Create new instance if doesn't exist
+                modal = new bootstrap.Modal(modalElement);
+                modal.hide();
+            }
+            
+            // FIX: Remove any leftover backdrops
+            setTimeout(() => {
+                const backdrops = document.querySelectorAll('.modal-backdrop');
+                backdrops.forEach(backdrop => backdrop.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+            }, 300);
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="bi bi-check-circle me-2"></i>
+                ${result.message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.querySelector('.container')?.prepend(alert);
+            
+            // Reload page after 1.5 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            alert(result.message || 'Failed to cancel signup');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    }
+}
+</script>
+<script>
+// Clean up Bootstrap modal issues
+document.addEventListener('DOMContentLoaded', function() {
+    // Clean up any orphaned modals on page load
+    const cleanUpModals = function() {
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        backdrops.forEach(backdrop => backdrop.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+    };
+    
+    cleanUpModals();
+    
+    // Watch for modal hidden events
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        modal.addEventListener('hidden.bs.modal', function() {
+            cleanUpModals();
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

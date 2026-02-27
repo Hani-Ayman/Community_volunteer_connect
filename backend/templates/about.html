@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - Community Volunteer Connect{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center mb-5">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">Connecting Hearts, Building Communities</h1>
+            <p class="lead mb-4">
+                Community Volunteer Connect is a platform dedicated to bridging the gap between passionate volunteers 
+                and organizations making a difference in our communities.
+            </p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg px-4 me-md-2">
+                    <i class="bi bi-search"></i> Find Opportunities
+                </a>
+                <a href="#mission" class="btn btn-outline-secondary btn-lg px-4">
+                    Learn More
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="position-relative">
+                <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                     alt="Volunteers working together" class="img-fluid rounded shadow-lg">
+                <div class="position-absolute bottom-0 start-0 bg-primary text-white p-3 rounded-end">
+                    <i class="bi bi-heart-fill display-6"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div id="mission" class="row mb-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="fw-bold">Our Mission & Vision</h2>
+            <p class="lead text-muted">Driving positive change through meaningful connections</p>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-compass display-4 text-primary"></i>
+                    </div>
+                    <h3 class="card-title text-center mb-3">Our Mission</h3>
+                    <p class="card-text">
+                        To create an accessible, user-friendly platform that empowers individuals to find 
+                        meaningful volunteer opportunities while helping organizations efficiently manage 
+                        their volunteer programs and maximize their community impact.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-eye display-4 text-primary"></i>
+                    </div>
+                    <h3 class="card-title text-center mb-3">Our Vision</h3>
+                    <p class="card-text">
+                        We envision a world where every person can easily contribute their time and skills 
+                        to causes they care about, and every community organization has the support it needs 
+                        to thrive and create lasting positive change.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row bg-light py-5 rounded-3 mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="fw-bold">Making an Impact Together</h2>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="display-3 fw-bold text-primary" id="volunteersCount">0</div>
+            <p class="text-muted">Volunteers</p>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="display-3 fw-bold text-primary" id="organizationsCount">0</div>
+            <p class="text-muted">Organizations</p>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="display-3 fw-bold text-primary" id="opportunitiesCount">0</div>
+            <p class="text-muted">Opportunities</p>
+        </div>
+        
+        <div class="col-md-3 text-center mb-4">
+            <div class="display-3 fw-bold text-primary" id="hoursCount">0</div>
+            <p class="text-muted">Hours Volunteered</p>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="lead text-muted">Simple steps to make a difference</p>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="bi bi-person-plus display-6"></i>
+                </div>
+                <h4>1. Sign Up</h4>
+                <p class="text-muted">
+                    Create your free account as a volunteer or organization. Tell us about your interests, 
+                    skills, or causes you support.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="bi bi-search display-6"></i>
+                </div>
+                <h4>2. Find & Connect</h4>
+                <p class="text-muted">
+                    Browse volunteer opportunities or post your organization's needs. Use filters to find 
+                    perfect matches based on location, skills, and interests.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="bi bi-heart display-6"></i>
+                </div>
+                <h4>3. Make a Difference</h4>
+                <p class="text-muted">
+                    Sign up for opportunities, track your hours, and see your impact grow. Organizations 
+                    can manage volunteers and recognize their contributions.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-5">
+            <h2 class="fw-bold">Our Team</h2>
+            <p class="lead text-muted">Passionate people behind the platform</p>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body p-4">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                         alt="Alex Johnson" class="rounded-circle mb-3" width="120" height="120">
+                    <h5 class="card-title">Alex Johnson</h5>
+                    <p class="text-primary mb-2">Founder & CEO</p>
+                    <p class="card-text text-muted">
+                        Former nonprofit director with 10+ years of experience in community development.
+                    </p>
+                    <div class="mt-3">
+                        <a href="#" class="text-decoration-none me-2">
+                            <i class="bi bi-linkedin text-primary"></i>
+                        </a>
+                        <a href="#" class="text-decoration-none">
+                            <i class="bi bi-twitter text-primary"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body p-4">
+                    <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                         alt="Maria Garcia" class="rounded-circle mb-3" width="120" height="120">
+                    <h5 class="card-title">Maria Garcia</h5>
+                    <p class="text-primary mb-2">Head of Community</p>
+                    <p class="card-text text-muted">
+                        Volunteer coordinator with passion for connecting people with meaningful causes.
+                    </p>
+                    <div class="mt-3">
+                        <a href="#" class="text-decoration-none me-2">
+                            <i class="bi bi-linkedin text-primary"></i>
+                        </a>
+                        <a href="#" class="text-decoration-none">
+                            <i class="bi bi-twitter text-primary"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body p-4">
+                    <img src="https://images.unsplash.com/photo-1507591064344-4c6ce005-128?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
+                         alt="David Chen" class="rounded-circle mb-3" width="120" height="120">
+                    <h5 class="card-title">David Chen</h5>
+                    <p class="text-primary mb-2">Lead Developer</p>
+                    <p class="card-text text-muted">
+                        Tech enthusiast dedicated to building tools that serve communities.
+                    </p>
+                    <div class="mt-3">
+                        <a href="#" class="text-decoration-none me-2">
+                            <i class="bi bi-linkedin text-primary"></i>
+                        </a>
+                        <a href="#" class="text-decoration-none">
+                            <i class="bi bi-github text-primary"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row bg-primary text-white rounded-3 p-5 mb-5">
+        <div class="col-lg-8">
+            <h2 class="fw-bold">Ready to Make a Difference?</h2>
+            <p class="mb-4">
+                Join thousands of volunteers and organizations already making an impact in their communities. 
+                Sign up today and start your journey of giving back.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('auth.register_volunteer') }}" class="btn btn-light btn-lg me-2 mb-2">
+                <i class="bi bi-person-plus"></i> Volunteer Sign Up
+            </a>
+            <a href="{{ url_for('auth.register_organization') }}" class="btn btn-outline-light btn-lg mb-2">
+                <i class="bi bi-building"></i> Organization Sign Up
+            </a>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Animated counters for stats
+function animateCounter(elementId, targetValue, duration = 2000) {
+    const element = document.getElementById(elementId);
+    const startValue = 0;
+    const increment = targetValue / (duration / 16); // 60fps
+    
+    let currentValue = startValue;
+    const timer = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+            element.textContent = targetValue.toLocaleString();
+            clearInterval(timer);
+        } else {
+            element.textContent = Math.floor(currentValue).toLocaleString();
+        }
+    }, 16);
+}
+
+// Initialize counters when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Example values - these would come from your database
+    
+    
+    // Start animations
+    setTimeout(() => animateCounter('volunteersCount', stats.volunteers), 300);
+    setTimeout(() => animateCounter('organizationsCount', stats.organizations), 600);
+    setTimeout(() => animateCounter('opportunitiesCount', stats.opportunities), 900);
+    setTimeout(() => animateCounter('hoursCount', stats.hours), 1200);
+});
+</script>
+{% endblock %}
+{% endblock %}

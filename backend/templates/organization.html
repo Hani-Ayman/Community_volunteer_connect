@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Organization Registration</title>
+</head>
+<body>
+    <h1>Register Your Organization</h1>
+    <form action="/organization" method="POST">
+        <label>Organization Name:</label>
+        <input type="text" name="org_name" required><br><br>
+        
+        <label>Contact Email:</label>
+        <input type="email" name="contact_email" required><br><br>
+        
+        <label>Organization Type:</label>
+        <input type="text" name="org_type" placeholder="e.g., Education, Environment, Health"><br><br>
+        
+        <label>Mission Statement:</label>
+        <textarea name="mission"></textarea><br><br>
+        
+        <button type="submit">Register Organization</button>
+    </form>
+    <a href="/">Back to Home</a>
+</body>
+</html>

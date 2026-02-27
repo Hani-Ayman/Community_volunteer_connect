@@ -1,0 +1,664 @@
+{% extends "base.html" %}
+
+{% block title %}Find Volunteer Opportunities{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-5 fw-bold mb-3">Find Volunteer Opportunities</h1>
+            <p class="lead text-muted mb-4">
+                Discover meaningful ways to give back to your community. Search hundreds of volunteer 
+                opportunities matching your skills and interests.
+            </p>
+            <div class="d-flex justify-content-center">
+                <a href="{{ url_for('auth.register_volunteer') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-person-plus"></i> Sign Up to Volunteer
+                </a>
+                <a href="#search-form" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-search"></i> Browse Opportunities
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 border-end">
+                            <div class="h4 fw-bold text-primary">{{ stats.total_opportunities|default('500+') }}</div>
+                            <p class="text-muted mb-0">Opportunities</p>
+                        </div>
+                        <div class="col-md-3 border-end">
+                            <div class="h4 fw-bold text-primary">{{ stats.active_organizations|default('200+') }}</div>
+                            <p class="text-muted mb-0">Organizations</p>
+                        </div>
+                        <div class="col-md-3 border-end">
+                            <div class="h4 fw-bold text-primary">{{ stats.categories_count|default('25+') }}</div>
+                            <p class="text-muted mb-0">Categories</p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="h4 fw-bold text-primary">{{ stats.volunteers_served|default('10,000+') }}</div>
+                            <p class="text-muted mb-0">Volunteers Served</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card border-0 shadow-lg mb-5" id="search-form">
+        <div class="card-body p-4">
+            <form method="GET" action="{{ url_for('opportunity.search') }}" id="searchForm">
+                <div class="row g-3">
+                    <!-- Keyword Search -->
+                    <div class="col-md-6">
+                        <label for="keyword" class="form-label">
+                            <i class="bi bi-search"></i> What are you looking for?
+                        </label>
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-lg" 
+                                   id="keyword" name="keyword" 
+                                   placeholder="Search by keyword, skill, or organization..."
+                                   value="{{ request.args.get('keyword', '') }}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">
+                            <i class="bi bi-geo-alt"></i> Location
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-geo-alt"></i>
+                            </span>
+                            <input type="text" class="form-control" id="location" name="location"
+                                   placeholder="City, State, or ZIP Code"
+                                   value="{{ request.args.get('location', '') }}">
+                            <button class="btn btn-outline-secondary" type="button" id="useCurrentLocation">
+                                <i class="bi bi-crosshair"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="col-md-4">
+                        <label for="category" class="form-label">
+                            <i class="bi bi-tags"></i> Category
+                        </label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" 
+                                    {% if request.args.get('category')|int == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="col-md-4">
+                        <label for="date_range" class="form-label">
+                            <i class="bi bi-calendar"></i> Date
+                        </label>
+                        <select class="form-select" id="date_range" name="date_range">
+                            <option value="">Any Date</option>
+                            <option value="today" {% if request.args.get('date_range') == 'today' %}selected{% endif %}>Today</option>
+                            <option value="week" {% if request.args.get('date_range') == 'week' %}selected{% endif %}>This Week</option>
+                            <option value="month" {% if request.args.get('date_range') == 'month' %}selected{% endif %}>This Month</option>
+                            <option value="weekend" {% if request.args.get('date_range') == 'weekend' %}selected{% endif %}>This Weekend</option>
+                            <option value="upcoming" {% if request.args.get('date_range') == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                        </select>
+                    </div>
+
+                    <!-- Skill Level -->
+                    <div class="col-md-4">
+                        <label for="skill_level" class="form-label">
+                            <i class="bi bi-star"></i> Skill Level
+                        </label>
+                        <select class="form-select" id="skill_level" name="skill_level">
+                            <option value="">Any Level</option>
+                            <option value="beginner" {% if request.args.get('skill_level') == 'beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="intermediate" {% if request.args.get('skill_level') == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                            <option value="advanced" {% if request.args.get('skill_level') == 'advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                    </div>
+
+                    <!-- Advanced Filters Toggle -->
+                    <div class="col-12">
+                        <button class="btn btn-link p-0 text-decoration-none" type="button" 
+                                data-bs-toggle="collapse" data-bs-target="#advancedFilters">
+                            <i class="bi bi-funnel"></i> Show Advanced Filters
+                        </button>
+                    </div>
+
+                    <!-- Advanced Filters (Collapsed) -->
+                    <div class="collapse" id="advancedFilters">
+                        <div class="row g-3 mt-2">
+                            <!-- Opportunity Type -->
+                            <div class="col-md-3">
+                                <label class="form-label">Opportunity Type</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="type[]" value="one_time" 
+                                           id="type_one_time" {% if 'one_time' in request.args.getlist('type[]') %}checked{% endif %}>
+                                    <label class="form-check-label" for="type_one_time">
+                                        One-time Event
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="type[]" value="ongoing" 
+                                           id="type_ongoing" {% if 'ongoing' in request.args.getlist('type[]') %}checked{% endif %}>
+                                    <label class="form-check-label" for="type_ongoing">
+                                        Ongoing
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="type[]" value="virtual" 
+                                           id="type_virtual" {% if 'virtual' in request.args.getlist('type[]') %}checked{% endif %}>
+                                    <label class="form-check-label" for="type_virtual">
+                                        Virtual/Remote
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Time Commitment -->
+                            <div class="col-md-3">
+                                <label class="form-label">Time Commitment</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="commitment" value="" 
+                                           id="commitment_any" {% if not request.args.get('commitment') %}checked{% endif %}>
+                                    <label class="form-check-label" for="commitment_any">
+                                        Any
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="commitment" value="less_than_4" 
+                                           id="commitment_less_4" {% if request.args.get('commitment') == 'less_than_4' %}checked{% endif %}>
+                                    <label class="form-check-label" for="commitment_less_4">
+                                        Less than 4 hours
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="commitment" value="4_to_8" 
+                                           id="commitment_4_8" {% if request.args.get('commitment') == '4_to_8' %}checked{% endif %}>
+                                    <label class="form-check-label" for="commitment_4_8">
+                                        4-8 hours
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="commitment" value="more_than_8" 
+                                           id="commitment_more_8" {% if request.args.get('commitment') == 'more_than_8' %}checked{% endif %}>
+                                    <label class="form-check-label" for="commitment_more_8">
+                                        More than 8 hours
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Age Requirement -->
+                            <div class="col-md-3">
+                                <label class="form-label">Age Requirement</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="age" value="" 
+                                           id="age_any" {% if not request.args.get('age') %}checked{% endif %}>
+                                    <label class="form-check-label" for="age_any">
+                                        Any Age
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="age" value="youth" 
+                                           id="age_youth" {% if request.args.get('age') == 'youth' %}checked{% endif %}>
+                                    <label class="form-check-label" for="age_youth">
+                                        Youth (Under 18)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="age" value="adult" 
+                                           id="age_adult" {% if request.args.get('age') == 'adult' %}checked{% endif %}>
+                                    <label class="form-check-label" for="age_adult">
+                                        Adult (18+)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="age" value="senior" 
+                                           id="age_senior" {% if request.args.get('age') == 'senior' %}checked{% endif %}>
+                                    <label class="form-check-label" for="age_senior">
+                                        Senior (55+)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Sort Options -->
+                            <div class="col-md-3">
+                                <label for="sort" class="form-label">Sort By</label>
+                                <select class="form-select" id="sort" name="sort">
+                                    <option value="relevance" {% if request.args.get('sort') == 'relevance' %}selected{% endif %}>Relevance</option>
+                                    <option value="date_newest" {% if request.args.get('sort') == 'date_newest' %}selected{% endif %}>Date (Newest)</option>
+                                    <option value="date_oldest" {% if request.args.get('sort') == 'date_oldest' %}selected{% endif %}>Date (Oldest)</option>
+                                    <option value="volunteers_needed" {% if request.args.get('sort') == 'volunteers_needed' %}selected{% endif %}>Most Volunteers Needed</option>
+                                    <option value="deadline" {% if request.args.get('sort') == 'deadline' %}selected{% endif %}>Application Deadline</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between">
+                            <button type="reset" class="btn btn-outline-secondary" onclick="resetForm()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+                            </button>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-search"></i> Search Opportunities
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="row">
+        <!-- Results Count and View Toggle -->
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h4 mb-0">
+                        {% if opportunities %}
+                            {{ opportunities.total }} Opportunity{{ 'ies' if opportunities.total != 1 else '' }} Found
+                        {% else %}
+                            No Opportunities Found
+                        {% endif %}
+                    </h2>
+                    {% if request.args %}
+                    <p class="text-muted small mb-0">
+                        Showing results for your search criteria
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" id="viewGrid">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="viewList">
+                        <i class="bi bi-list-ul"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-tags"></i> Popular Categories
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        {% for category in categories[:10] %}
+                        <a href="{{ url_for('opportunity.search', category=category.id) }}" 
+                           class="list-group-item list-group-item-action border-0 py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>{{ category.name }}</span>
+                                <span class="badge bg-primary rounded-pill">{{ category.opportunity_count|default('0') }}</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr class="my-3">
+                    
+                    <h6 class="mb-2">Quick Filters</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('opportunity.search', date_range='today') }}" 
+                           class="badge bg-info text-decoration-none">Today</a>
+                        <a href="{{ url_for('opportunity.search', date_range='weekend') }}" 
+                           class="badge bg-info text-decoration-none">This Weekend</a>
+                        <a href="{{ url_for('opportunity.search', type='virtual') }}" 
+                           class="badge bg-info text-decoration-none">Virtual</a>
+                        <a href="{{ url_for('opportunity.search', skill_level='beginner') }}" 
+                           class="badge bg-info text-decoration-none">Beginner Friendly</a>
+                        <a href="{{ url_for('opportunity.search', location=user_location if user_location else '') }}" 
+                           class="badge bg-info text-decoration-none">Near Me</a>
+                    </div>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="text-center">
+                        <a href="{{ url_for('auth.register_organization') }}" 
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-building"></i> Post an Opportunity
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opportunities Grid/List -->
+        <div class="col-lg-9">
+            {% if opportunities %}
+            <div class="row" id="opportunitiesGrid">
+                {% for opportunity in opportunities.items %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm hover-shadow">
+                        <div class="card-body">
+                            <!-- Status Badge -->
+                            {% if opportunity.status == 'new' %}
+                            <span class="badge bg-success position-absolute top-0 end-0 m-2">New</span>
+                            {% elif opportunity.status == 'urgent' %}
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">Urgent</span>
+                            {% endif %}
+                            
+                            <!-- Organization -->
+                            <div class="d-flex align-items-center mb-3">
+                                {% if opportunity.organization.logo %}
+                                <img src="{{ url_for('static', filename='uploads/' + opportunity.organization.logo) }}" 
+                                     alt="{{ opportunity.organization.org_name }}" 
+                                     class="rounded-circle me-2" width="32" height="32">
+                                {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                     style="width: 32px; height: 32px; font-size: 14px;">
+                                    {{ opportunity.organization.org_name[0]|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0">{{ opportunity.organization.org_name }}</h6>
+                                    <small class="text-muted">
+                                        {% if opportunity.organization.verified %}
+                                        <i class="bi bi-check-circle-fill text-success"></i> Verified
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Title -->
+                            <h5 class="card-title">
+                                <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                                   class="text-decoration-none text-dark">
+                                    {{ opportunity.title }}
+                                </a>
+                            </h5>
+                            
+                            <!-- Location and Date -->
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-geo-alt text-muted me-2"></i>
+                                    <small class="text-muted">{{ opportunity.location }}</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-calendar text-muted me-2"></i>
+                                    <small class="text-muted">
+                                        {{ opportunity.start_date.strftime('%b %d') }}
+                                        {% if opportunity.end_date %}
+                                        - {{ opportunity.end_date.strftime('%b %d') }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Description Excerpt -->
+                            <p class="card-text small text-muted mb-3">
+                                {{ opportunity.description[:120] }}{% if opportunity.description|length > 120 %}...{% endif %}
+                            </p>
+                            
+                            <!-- Skills and Categories -->
+                            <div class="mb-3">
+                                {% if opportunity.skills_needed %}
+                                {% for skill in opportunity.skills_needed.split(',')[:3] %}
+                                <span class="badge bg-light text-dark border me-1 mb-1">{{ skill.strip() }}</span>
+                                {% endfor %}
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Footer -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-people"></i> {{ opportunity.volunteers_needed }} needed
+                                    </span>
+                                </div>
+                                <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- List View (Hidden by Default) -->
+            <div class="d-none" id="opportunitiesList">
+                <div class="list-group">
+                    {% for opportunity in opportunities.items %}
+                    <div class="list-group-item list-group-item-action border-0 shadow-sm mb-2">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-start">
+                                    {% if opportunity.organization.logo %}
+                                    <img src="{{ url_for('static', filename='uploads/' + opportunity.organization.logo) }}" 
+                                         alt="{{ opportunity.organization.org_name }}" 
+                                         class="rounded-circle me-3" width="48" height="48">
+                                    {% else %}
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                         style="width: 48px; height: 48px; font-size: 18px;">
+                                        {{ opportunity.organization.org_name[0]|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-1">
+                                            <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                                               class="text-decoration-none">
+                                                {{ opportunity.title }}
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted">{{ opportunity.organization.org_name }}</small>
+                                        <div class="mt-2">
+                                            <span class="badge bg-light text-dark border me-2">
+                                                <i class="bi bi-geo-alt"></i> {{ opportunity.location }}
+                                            </span>
+                                            <span class="badge bg-light text-dark border me-2">
+                                                <i class="bi bi-calendar"></i> {{ opportunity.start_date.strftime('%b %d') }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="mb-2">
+                                    <span class="badge bg-primary">
+                                        {{ opportunity.volunteers_needed }} volunteers needed
+                                    </span>
+                                </div>
+                                <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    View Opportunity
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination %}
+            <nav aria-label="Opportunity pagination" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if pagination.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('opportunity.search', page=pagination.prev_num, **request.args) }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                        {% if page_num %}
+                            {% if page_num == pagination.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('opportunity.search', page=page_num, **request.args) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('opportunity.search', page=pagination.next_num, **request.args) }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <!-- No Results -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-search display-1 text-muted"></i>
+                </div>
+                <h4>No opportunities found</h4>
+                <p class="text-muted mb-4">
+                    {% if request.args %}
+                        Try adjusting your search filters or browse popular categories.
+                    {% else %}
+                        Check back soon for new opportunities!
+                    {% endif %}
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('opportunity.search') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Clear Filters
+                    </a>
+                    <a href="{{ url_for('main.contact') }}" class="btn btn-primary">
+                        <i class="bi bi-bell"></i> Get Notified
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Featured Opportunities -->
+    {% if featured_opportunities %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4">Featured Opportunities</h3>
+            <div class="row">
+                {% for opportunity in featured_opportunities.items %}
+                <div class="col-md-4 mb-4">
+                    <div class="card border-primary border-2 h-100">
+                        <div class="card-body">
+                            <span class="badge bg-primary position-absolute top-0 start-0 m-2">Featured</span>
+                            <h5 class="card-title">{{ opportunity.title }}</h5>
+                            <p class="card-text small">{{ opportunity.description[:100] }}...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ opportunity.location }}</small>
+                                <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    Apply Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+// View toggle functionality
+document.getElementById('viewGrid').addEventListener('click', function() {
+    document.getElementById('opportunitiesGrid').classList.remove('d-none');
+    document.getElementById('opportunitiesList').classList.add('d-none');
+    this.classList.add('active');
+    document.getElementById('viewList').classList.remove('active');
+});
+
+document.getElementById('viewList').addEventListener('click', function() {
+    document.getElementById('opportunitiesGrid').classList.add('d-none');
+    document.getElementById('opportunitiesList').classList.remove('d-none');
+    this.classList.add('active');
+    document.getElementById('viewGrid').classList.remove('active');
+});
+
+// Current location detection
+document.getElementById('useCurrentLocation').addEventListener('click', function() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            // In a real app, you would reverse geocode the coordinates
+            // For now, we'll just show a message
+            const locationInput = document.getElementById('location');
+            locationInput.value = "Using your current location...";
+            locationInput.disabled = true;
+            
+            // You would typically make an API call to get the city name here
+            setTimeout(() => {
+                locationInput.value = "San Francisco, CA";
+                locationInput.disabled = false;
+            }, 1000);
+        }, function(error) {
+            alert('Unable to retrieve your location. Please enter it manually.');
+        });
+    } else {
+        alert('Geolocation is not supported by your browser.');
+    }
+});
+
+// Reset form
+function resetForm() {
+    document.getElementById('searchForm').reset();
+    window.location.href = "{{ url_for('opportunity.search') }}";
+}
+
+
+// Auto-submit form when certain filters change
+document.getElementById('date_range').addEventListener('change', function() {
+    if (this.value) {
+        document.getElementById('searchForm').submit();
+    }
+});
+
+// Add active state to filter badges
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Highlight active filters
+    urlParams.forEach((value, key) => {
+        if (value && key !== 'page') {
+            // You could add visual indicators for active filters here
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

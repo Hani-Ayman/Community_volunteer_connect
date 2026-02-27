@@ -1,0 +1,10 @@
+Flask
+Flask-SQLAlchemy
+psycopg2-binary
+Flask-Migrate
+Flask-Login
+Flask-Bcrypt
+Flask-WTF
+python-dotenv
+Flask-RESTful
+Flask-DebugToolbar

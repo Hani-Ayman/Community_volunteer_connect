@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Community Volunteer Connect{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary bg-gradient text-white py-5 mb-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Connect. Volunteer. Make a Difference.</h1>
+                <p class="lead mb-4">
+                    Community Volunteer Connect bridges passionate volunteers with non-profit organizations 
+                    to create meaningful impact in our communities.
+                </p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register_volunteer') }}" class="btn btn-light btn-lg px-4 me-md-2">
+                            <i class="bi bi-person-plus me-2"></i>Join as Volunteer
+                        </a>
+                        <a href="{{ url_for('auth.register_organization') }}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-building me-2"></i>Register Organization
+                        </a>
+                    {% else %}
+                        {% if current_user.is_volunteer() %}
+                            <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-light btn-lg px-4 me-md-2">
+                                <i class="bi bi-search me-2"></i>Find Opportunities
+                            </a>
+                        {% elif current_user.is_organization() %}
+                            <a href="{{ url_for('organization.create_opportunity') }}" class="btn btn-light btn-lg px-4 me-md-2">
+                                <i class="bi bi-plus-circle me-2"></i>Create Opportunity
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    <a href="{{ url_for('opportunity.search') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Browse Opportunities
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center mt-4 mt-lg-0">
+                    <img src="{{ url_for('static', filename='images/volunteer.jpg') }}"
+                         alt="Volunteers helping community" 
+                         class="img-fluid rounded shadow-lg" 
+                         style="max-height: 400px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-3">
+                            <i class="bi bi-people-fill text-primary fs-1"></i>
+                        </div>
+                        <h2 class="display-5 fw-bold text-primary">{{ stats.volunteer_count if stats else "1,000+" }}</h2>
+                        <p class="card-text fw-semibold">Active Volunteers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3 d-inline-block mb-3">
+                            <i class="bi bi-building text-success fs-1"></i>
+                        </div>
+                        <h2 class="display-5 fw-bold text-success">{{ stats.organization_count if stats else "200+" }}</h2>
+                        <p class="card-text fw-semibold">Partner Organizations</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <div class="bg-warning bg-opacity-10 rounded-circle p-3 d-inline-block mb-3">
+                            <i class="bi bi-briefcase text-warning fs-1"></i>
+                        </div>
+                        <h2 class="display-5 fw-bold text-warning">{{ stats.opportunity_count if stats else "500+" }}</h2>
+                        <p class="card-text fw-semibold">Active Opportunities</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Opportunities -->
+{% if featured_opportunities %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Featured Opportunities</h2>
+            <a href="{{ url_for('opportunity.search') }}" class="btn btn-outline-primary">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        
+        <div class="row g-4">
+            {% for opportunity in featured_opportunities %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <span class="badge bg-primary mb-2">{{ opportunity.category.name if opportunity.category else 'General' }}</span>
+                                <h5 class="card-title fw-bold mb-1">{{ opportunity.title }}</h5>
+                                <p class="card-text text-muted small mb-0">
+                                    <i class="bi bi-building me-1"></i>{{ opportunity.organization.org_name }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <p class="card-text mb-3">{{ opportunity.description|truncate(100) }}</p>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-geo-alt text-muted me-2"></i>
+                                <small class="text-muted">{{ opportunity.city }}, {{ opportunity.state }}</small>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-calendar text-muted me-2"></i>
+                                <small class="text-muted">
+                                    {{ opportunity.start_date.strftime('%b %d, %Y') }}
+                                </small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-people text-muted me-2"></i>
+                                <small class="text-muted">
+                                    {{ opportunity.volunteers_registered }}/{{ opportunity.volunteers_needed }} volunteers
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-{{ 'success' if opportunity.slots_available > 0 else 'secondary' }}">
+                                {{ opportunity.slots_available }} slots available
+                            </span>
+                            <a href="{{ url_for('opportunity.view', opportunity_id=opportunity.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- How It Works -->
+<section class="py-5" id="how-it-works">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">How It Works</h2>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="text-center p-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" 
+                         style="width: 100px; height: 100px;">
+                        <i class="bi bi-person-plus-fill text-primary fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">1. Create Your Profile</h4>
+                    <p class="text-muted">
+                        Sign up as a volunteer or organization. Build your profile with skills, interests, 
+                        and availability to find the perfect match.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center p-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" 
+                         style="width: 100px; height: 100px;">
+                        <i class="bi bi-search-heart-fill text-success fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">2. Find & Connect</h4>
+                    <p class="text-muted">
+                        Search for opportunities that match your skills. Organizations find volunteers 
+                        that fit their needs through our smart matching system.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center p-4">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-4" 
+                         style="width: 100px; height: 100px;">
+                        <i class="bi bi-heart-fill text-warning fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">3. Make an Impact</h4>
+                    <p class="text-muted">
+                        Volunteer, track your hours, and make a real difference. Organizations manage 
+                        volunteers and measure their community impact.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+{% if stats and stats.categories %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">Explore by Category</h2>
+        
+        <div class="row g-3">
+            {% for category in stats.categories[:6] %}
+            <div class="col-md-4 col-lg-2">
+                <a href="{{ url_for('opportunity.search') }}?category_id={{ category.id }}" 
+                   class="card text-center border-0 shadow-sm h-100 text-decoration-none hover-lift">
+                    <div class="card-body py-4">
+                        <div class="mb-3">
+                            <i class="bi bi-{{ category.icon_class if category.icon_class else 'heart' }} fs-1 text-primary"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">{{ category.name }}</h6>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary bg-gradient text-white">
+    <div class="container text-center py-5">
+        <h2 class="display-5 fw-bold mb-4">Ready to Make a Difference?</h2>
+        <p class="lead mb-5">Join thousands of volunteers and organizations already creating impact in their communities.</p>
+        <div class="d-grid gap-3 d-md-flex justify-content-center">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('auth.register_volunteer') }}" class="btn btn-light btn-lg px-5">
+                    <i class="bi bi-person-plus me-2"></i>Sign Up as Volunteer
+                </a>
+                <a href="{{ url_for('auth.register_organization') }}" class="btn btn-outline-light btn-lg px-5">
+                    <i class="bi bi-building me-2"></i>Register Organization
+                </a>
+            {% else %}
+                <a href="{{ url_for('opportunity.search') }}" class="btn btn-light btn-lg px-5">
+                    <i class="bi bi-search me-2"></i>Browse Opportunities
+                </a>
+                {% if current_user.is_volunteer() %}
+                    <a href="{{ url_for('volunteer.profile') }}" class="btn btn-outline-light btn-lg px-5">
+                        <i class="bi bi-person-circle me-2"></i>Complete Your Profile
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

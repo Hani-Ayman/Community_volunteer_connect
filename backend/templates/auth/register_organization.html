@@ -1,0 +1,313 @@
+<!-- backend/templates/auth/register_organization.html -->
+{% extends "base.html" %}
+
+{% block title %}Organization Registration - VolunteerConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-building"></i> Organization Registration
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Display flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="POST" action="{{ url_for('auth.register_organization') }}" id="orgRegistrationForm">
+                        
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Account Information</h5>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="email" class="form-label">Email Address *</label>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="email" 
+                                           required
+                                           placeholder="your-org@example.com"
+                                           value="{{ request.form.email if request.form else '' }}">
+                                    <small class="form-text text-muted">
+                                        This will be your login email
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">Password *</label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password" 
+                                           required
+                                           minlength="8">
+                                    <small class="form-text text-muted">
+                                        Minimum 8 characters
+                                    </small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm Password *</label>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="confirm_password" 
+                                           name="confirm_password" 
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Organization Information</h5>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="org_name" class="form-label">Organization Name *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="org_name" 
+                                           name="org_name" 
+                                           required
+                                           placeholder="e.g., Community Food Bank"
+                                           value="{{ request.form.org_name if request.form else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                                <input type="tel" 
+                                       class="form-control" 
+                                       id="phone" 
+                                       name="phone"
+                                       placeholder="1234567890">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="website" class="form-label">Website (Optional)</label>
+                                    <input type="url" 
+                                           class="form-control" 
+                                           id="website" 
+                                           name="website" 
+                                           placeholder="https://example.org"
+                                           value="{{ request.form.website if request.form else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description *</label>
+                                <textarea class="form-control" 
+                                          id="description" 
+                                          name="description" 
+                                          rows="3" 
+                                          required
+                                          placeholder="Briefly describe your organization and its mission...">{{ request.form.description if request.form else '' }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="mission_statement" class="form-label">Mission Statement (Optional)</label>
+                                <textarea class="form-control" 
+                                          id="mission_statement" 
+                                          name="mission_statement" 
+                                          rows="2"
+                                          placeholder="Your organization's mission statement...">{{ request.form.mission_statement if request.form else '' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Organization Address</h5>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="address" class="form-label">Street Address *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="address" 
+                                           name="address" 
+                                           required
+                                           placeholder="123 Main Street"
+                                           value="{{ request.form.address if request.form else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label">City *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="city" 
+                                           name="city" 
+                                           required
+                                           placeholder="New York"
+                                           value="{{ request.form.city if request.form else '' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="state" class="form-label">State *</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="state" 
+                                           name="state" 
+                                           required
+                                           placeholder="NY"
+                                           value="{{ request.form.state if request.form else '' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="zip_code" class="form-label">ZIP Code (Optional)</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="zip_code" 
+                                           name="zip_code" 
+                                           placeholder="10001"
+                                           value="{{ request.form.zip_code if request.form else '' }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Tax Information (Optional)</h5>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="tax_id" class="form-label">Tax ID / EIN (Optional)</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="tax_id" 
+                                           name="tax_id" 
+                                           placeholder="XX-XXXXXXX"
+                                           value="{{ request.form.tax_id if request.form else '' }}">
+                                    <small class="form-text text-muted">
+                                        Providing this helps with verification. Your information is secure.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="{{ url_for('main.terms') }}" target="_blank">Terms of Service</a> 
+                                    and <a href="{{ url_for('main.privacy') }}" target="_blank">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Register Organization
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <p class="mb-0">
+                                Already have an account? 
+                                <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Login here</a>
+                            </p>
+                            <p class="mb-0">
+                                Want to register as a volunteer? 
+                                <a href="{{ url_for('auth.register_volunteer') }}" class="text-decoration-none">Click here</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Form validation
+document.getElementById('orgRegistrationForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const terms = document.getElementById('terms');
+    
+    // Check passwords match
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+        document.getElementById('confirm_password').focus();
+        return;
+    }
+    
+    // Check password strength
+    if (password.length < 8) {
+        e.preventDefault();
+        alert('Password must be at least 8 characters long!');
+        document.getElementById('password').focus();
+        return;
+    }
+    
+    // Check terms agreement
+    if (!terms.checked) {
+        e.preventDefault();
+        alert('You must agree to the Terms of Service and Privacy Policy!');
+        terms.focus();
+        return;
+    }
+    
+    // Validate phone format
+    const phone = document.getElementById('phone').value;
+    const phoneRegex = /^[0-9+\s]{10,15}$/;
+    const cleanPhone = phone.replace(/[\(\)\-\s]/g, '');
+    if (!phoneRegex.test(cleanPhone)) {
+        e.preventDefault();
+        alert('Please enter a valid phone number (10-15 digits)');
+        document.getElementById('phone').focus();
+        return;
+    }
+    
+    // Validate website if provided
+    const website = document.getElementById('website').value;
+    if (website && website.trim() !== '') {
+        const websiteRegex = /^https?:\/\/[^\s/$.?#].[^\s]*$/i;
+        if (!websiteRegex.test(website)) {
+            e.preventDefault();
+            alert('Please enter a valid website URL starting with http:// or https://');
+            document.getElementById('website').focus();
+            return;
+        }
+    }
+    
+    // Validate email format
+    const email = document.getElementById('email').value;
+    const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Please enter a valid email address!');
+        document.getElementById('email').focus();
+        return;
+    }
+});
+
+// Preserve form data if validation fails
+if (window.history.state && window.history.state.formData) {
+    const formData = window.history.state.formData;
+    Object.keys(formData).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = formData[key];
+        }
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}

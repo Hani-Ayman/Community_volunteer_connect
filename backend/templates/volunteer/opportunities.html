@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Opportunities - VolunteerConnect{% endblock %}
+
+{% block main_class %}py-4{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 fw-bold mb-2">Find Opportunities</h1>
+                    <p class="text-muted mb-0">Discover volunteering opportunities that match your skills and interests</p>
+                </div>
+                <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-funnel me-2"></i>Filters
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('volunteer.opportunities') }}" id="filterForm">
+                        <!-- Category Filter -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Category</label>
+                            <select class="form-select" name="category_id">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" 
+                                        {% if filters.category_id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Location Filter -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Location</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="location" 
+                                   value="{{ filters.location }}"
+                                   placeholder="City or State">
+                        </div>
+                        
+                        <!-- Skill Filter -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Skill</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="skill" 
+                                   value="{{ filters.skill }}"
+                                   placeholder="e.g., Teaching, Gardening">
+                        </div>
+                        
+                        <!-- Date Filters -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Date Range</label>
+                            <div class="mb-2">
+                                <input type="date" 
+                                       class="form-control mb-2" 
+                                       name="date_from" 
+                                       value="{{ filters.date_from }}">
+                            </div>
+                            <div>
+                                <input type="date" 
+                                       class="form-control" 
+                                       name="date_to" 
+                                       value="{{ filters.date_to }}">
+                            </div>
+                        </div>
+                        
+                        <!-- Reset & Apply Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i>Apply Filters
+                            </button>
+                            <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-2"></i>Clear All
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Opportunities List -->
+        <div class="col-lg-9">
+            <!-- Search Bar -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-3">
+                    <form class="d-flex">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   placeholder="Search opportunities by title, description, or organization...">
+                            <button class="btn btn-primary" type="submit">
+                                Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Results Count -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-0">{{ opportunities|length }} Opportunities Found</h5>
+                    {% if filters.location or filters.category_id or filters.skill %}
+                    <p class="text-muted small mb-0">
+                        Filtered by: 
+                        {% if filters.location %}<span class="badge bg-secondary">{{ filters.location }}</span>{% endif %}
+                        {% if filters.category_id %}<span class="badge bg-secondary">
+                            {% for cat in categories if cat.id == filters.category_id %}{{ cat.name }}{% endfor %}
+                        </span>{% endif %}
+                        {% if filters.skill %}<span class="badge bg-secondary">{{ filters.skill }}</span>{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-sort-down me-2"></i>Sort by
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Date: Earliest First</a></li>
+                        <li><a class="dropdown-item" href="#">Date: Latest First</a></li>
+                        <li><a class="dropdown-item" href="#">Most Needed</a></li>
+                        <li><a class="dropdown-item" href="#">Closest Location</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Opportunities Grid -->
+            {% if opportunities %}
+            <div class="row g-4">
+                {% for opportunity in opportunities %}
+                <div class="col-md-6 col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 hover-shadow">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="badge bg-primary mb-2">
+                                        {{ opportunity.category.name if opportunity.category else 'General' }}
+                                    </span>
+                                    <h5 class="card-title fw-bold mb-1">{{ opportunity.title }}</h5>
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="bi bi-building me-1"></i>{{ opportunity.organization.org_name }}
+                                    </p>
+                                </div>
+                                <span class="badge bg-{{ 'success' if opportunity.slots_available > 0 else 'secondary' }}">
+                                    {{ opportunity.slots_available }} spots
+                                </span>
+                            </div>
+                            
+                            <p class="card-text mb-3">{{ opportunity.description|truncate(120) }}</p>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-geo-alt text-muted me-2"></i>
+                                    <small class="text-muted">{{ opportunity.city }}, {{ opportunity.state }}</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-calendar text-muted me-2"></i>
+                                    <small class="text-muted">
+                                        {{ opportunity.start_date.strftime('%b %d, %Y') }}
+                                    </small>
+                                </div>
+                                {% if opportunity.required_skills %}
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-tools text-muted me-2"></i>
+                                    <small class="text-muted">{{ opportunity.required_skills|truncate(30) }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% if opportunity.min_age %}
+                                    <small class="text-muted">
+                                        <i class="bi bi-person me-1"></i>Age {{ opportunity.min_age }}+
+                                    </small>
+                                    {% endif %}
+                                </div>
+                                <a href="{{ url_for('volunteer.view_opportunity', opportunity_id=opportunity.id) }}" 
+                                   class="btn btn-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if opportunities|length >= 10 %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <!-- No Results -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-search text-muted fs-1"></i>
+                </div>
+                <h4 class="fw-bold mb-3">No opportunities found</h4>
+                <p class="text-muted mb-4">
+                    Try adjusting your filters or search criteria to find more opportunities.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-outline-primary">
+                        Clear All Filters
+                    </a>
+                    <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-primary">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Auto-submit form on filter change (except text inputs)
+document.querySelectorAll('#filterForm select').forEach(select => {
+    select.addEventListener('change', function() {
+        document.getElementById('filterForm').submit();
+    });
+});
+
+// Add hover effect to cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.hover-shadow');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

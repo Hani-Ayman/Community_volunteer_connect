@@ -1,0 +1,442 @@
+{% extends "base.html" %}
+
+{% block title %}{{ opportunity.title }} - VolunteerConnect{% endblock %}
+
+{% block main_class %}py-4{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Back Navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{{ url_for('volunteer.opportunities') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Opportunities
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Left Column - Opportunity Details -->
+        <div class="col-lg-8">
+            <!-- Opportunity Header -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <span class="badge bg-primary mb-2">
+                                {{ opportunity.category.name if opportunity.category else 'General' }}
+                            </span>
+                            <h1 class="h3 fw-bold mb-2">{{ opportunity.title }}</h1>
+                            <div class="d-flex align-items-center text-muted mb-3">
+                                <i class="bi bi-building me-2"></i>
+                                <span>{{ opportunity.organization.org_name }}</span>
+                                {% if opportunity.organization.verified %}
+                                <span class="ms-2 badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Verified
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-3 fw-bold text-primary">{{ opportunity.slots_available }}</div>
+                            <div class="text-muted">spots available</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 mb-4">
+                        {% if existing_signup %}
+                            {% if existing_signup.status == 'pending' %}
+                            <div class="alert alert-warning w-100 mb-0">
+                                <i class="bi bi-clock me-2"></i>
+                                Your application is pending review by the organization.
+                            </div>
+                            {% elif existing_signup.status == 'confirmed' %}
+                            <div class="alert alert-success w-100 mb-0">
+                                <i class="bi bi-check-circle me-2"></i>
+                                You are confirmed for this opportunity!
+                            </div>
+                            {% elif existing_signup.status == 'cancelled' %}
+                            <button class="btn btn-primary" disabled>
+                                <i class="bi bi-x-circle me-2"></i>
+                                Signup Cancelled
+                            </button>
+                            {% endif %}
+                        {% else %}
+                            {% if can_apply and opportunity.slots_available > 0 %}
+                            <button class="btn btn-primary btn-lg" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#signupModal">
+                                <i class="bi bi-person-plus me-2"></i>Sign Up
+                            </button>
+                            {% elif not can_apply %}
+                            <button class="btn btn-secondary btn-lg" disabled>
+                                <i class="bi bi-slash-circle me-2"></i>
+                                Age Requirement Not Met
+                            </button>
+                            {% else %}
+                            <button class="btn btn-secondary btn-lg" disabled>
+                                <i class="bi bi-people-fill me-2"></i>
+                                Opportunity Full
+                            </button>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-bookmark me-2"></i>Save
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-share me-2"></i>Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Description Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-card-text me-2"></i>Description
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        {{ opportunity.description|replace('\n', '<br>')|safe }}
+                    </div>
+                    
+                    {% if opportunity.required_skills %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Required Skills</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for skill in opportunity.required_skills.split(',') %}
+                            <span class="badge bg-secondary">{{ skill.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if opportunity.background_check_required %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-shield-check me-2"></i>
+                        <strong>Background Check Required:</strong> Volunteers for this opportunity must pass a background check.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Organization Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-building me-2"></i>About the Organization
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start mb-4">
+                        {% if opportunity.organization.logo_url %}
+                        <img src="{{ opportunity.organization.logo_url }}" 
+                             class="rounded me-3" 
+                             width="80" 
+                             height="80"
+                             alt="{{ opportunity.organization.org_name }}">
+                        {% endif %}
+                        <div>
+                            <h5 class="fw-bold mb-2">{{ opportunity.organization.org_name }}</h5>
+                            {% if opportunity.organization.mission_statement %}
+                            <p class="text-muted">{{ opportunity.organization.mission_statement }}</p>
+                            {% endif %}
+                            <div class="d-flex gap-3 text-muted small">
+                                {% if opportunity.organization.website %}
+                                <a href="{{ opportunity.organization.website }}" 
+                                   class="text-decoration-none" 
+                                   target="_blank">
+                                    <i class="bi bi-globe me-1"></i>Website
+                                </a>
+                                {% endif %}
+                                {% if opportunity.organization.phone %}
+                                <span>
+                                    <i class="bi bi-telephone me-1"></i>{{ opportunity.organization.phone }}
+                                </span>
+                                {% endif %}
+                                {% if opportunity.organization.contact_email %}
+                                <a href="mailto:{{ opportunity.organization.contact_email }}" 
+                                   class="text-decoration-none">
+                                    <i class="bi bi-envelope me-1"></i>Email
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if opportunity.organization.description %}
+                    <p>{{ opportunity.organization.description }}</p>
+                    {% endif %}
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                                <div class="fs-3 fw-bold text-primary">{{ opportunity.organization.total_volunteers_hosted }}</div>
+                                <div class="text-muted">Volunteers Hosted</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                                <div class="fs-3 fw-bold text-success">{{ opportunity.organization.total_opportunities }}</div>
+                                <div class="text-muted">Opportunities</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                            <div class="fs-3 fw-bold text-warning">
+                                {{ 'Verified' if opportunity.organization.verified else 'Not Verified' }}
+                            </div> 
+                            <div class="text-muted">Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column - Details & Info -->
+        <div class="col-lg-4">
+            <!-- Details Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">When</h6>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-calendar text-primary me-3"></i>
+                            <div>
+                                <div class="fw-semibold">{{ opportunity.start_date.strftime('%A, %B %d, %Y') }}</div>
+                                <small class="text-muted">
+                                    {{ opportunity.start_date.strftime('%I:%M %p') }} - {{ opportunity.end_date.strftime('%I:%M %p') }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        {% if opportunity.application_deadline %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-clock text-primary me-3"></i>
+                            <div>
+                                <div class="fw-semibold">Application Deadline</div>
+                                <small class="text-muted">
+                                    {{ opportunity.application_deadline.strftime('%B %d, %Y') }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Where</h6>
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="bi bi-geo-alt text-primary me-3 mt-1"></i>
+                            <div>
+                                <div class="fw-semibold">{{ opportunity.address }}</div>
+                                <small class="text-muted">
+                                    {{ opportunity.city }}, {{ opportunity.state }} {{ opportunity.zip_code }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-map me-2"></i>View on Map
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">Requirements</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-people text-primary me-2"></i>
+                                <span class="fw-semibold">Age:</span>
+                                {% if opportunity.min_age %}
+                                {{ opportunity.min_age }}+ years
+                                {% else %}
+                                16+ years
+                                {% endif %}
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-person-check text-primary me-2"></i>
+                                <span class="fw-semibold">Volunteers:</span>
+                                {{ opportunity.volunteers_registered }}/{{ opportunity.volunteers_needed }} registered
+                            </li>
+                            {% if opportunity.background_check_required %}
+                            <li class="mb-2">
+                                <i class="bi bi-shield-check text-primary me-2"></i>
+                                <span class="fw-semibold">Background Check:</span> Required
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-3">Contact Information</h6>
+                        {% if opportunity.contact_person %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person text-primary me-3"></i>
+                            <div>
+                                <div class="fw-semibold">{{ opportunity.contact_person }}</div>
+                                <small class="text-muted">Contact Person</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if opportunity.contact_email %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-envelope text-primary me-3"></i>
+                            <div>
+                                <a href="mailto:{{ opportunity.contact_email }}" class="text-decoration-none">
+                                    {{ opportunity.contact_email }}
+                                </a>
+                                <div class="text-muted small">Email</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if opportunity.contact_phone %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-telephone text-primary me-3"></i>
+                            <div>
+                                <a href="tel:{{ opportunity.contact_phone }}" class="text-decoration-none">
+                                    {{ opportunity.contact_phone }}
+                                </a>
+                                <div class="text-muted small">Phone</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Similar Opportunities -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-compass me-2"></i>Similar Opportunities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for similar in similar_opportunities[:3] %}
+                        <a href="{{ url_for('volunteer.view_opportunity', opportunity_id=similar.id) }}" 
+                           class="list-group-item list-group-item-action border-0 px-0 py-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-bold mb-0">{{ similar.title|truncate(40) }}</h6>
+                                <span class="badge bg-{{ 'success' if similar.slots_available > 0 else 'secondary' }} small">
+                                    {{ similar.slots_available }}
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-building me-1"></i>{{ similar.organization.org_name|truncate(30) }}
+                            </p>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar me-1"></i>{{ similar.start_date.strftime('%b %d') }}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt me-1"></i>{{ similar.city }}
+                                </small>
+                            </div>
+                        </a>
+                        {% if not loop.last %}<hr class="my-2">{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal fade" id="signupModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('volunteer.signup_opportunity', opportunity_id=opportunity.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sign Up for Opportunity</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        You're about to sign up for: <strong>{{ opportunity.title }}</strong>
+                    </div>
+                    
+                    <p>Please confirm that:</p>
+                    <ul>
+                        <li>You meet the age requirement ({{ opportunity.min_age if opportunity.min_age else 16 }}+ years)</li>
+                        <li>You're available on {{ opportunity.start_date.strftime('%B %d, %Y') }}</li>
+                        <li>You have the required skills or are willing to learn</li>
+                    </ul>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes (Optional)</label>
+                        <textarea class="form-control" 
+                                  name="notes" 
+                                  rows="3"
+                                  placeholder="Add any notes or questions for the organization..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Confirm Sign Up
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+// Handle signup form submission
+document.querySelector('#signupModal form')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const response = await fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+        // Show success message and reload
+        const modal = bootstrap.Modal.getInstance(document.getElementById('signupModal'));
+        modal.hide();
+        
+        // Show success alert
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show';
+        alert.innerHTML = `
+            <i class="bi bi-check-circle me-2"></i>
+            ${result.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.querySelector('.container').prepend(alert);
+        
+        // Reload page after 2 seconds
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    } else {
+        // Show error
+        alert(result.message);
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

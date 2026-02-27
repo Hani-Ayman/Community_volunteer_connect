@@ -1,0 +1,559 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Volunteers{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{{ url_for('organization.dashboard') }}" class="btn btn-outline-secondary mb-2">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1 class="h2 mb-0">Manage Volunteers</h1>
+            <p class="text-muted">
+                {% if opportunity %}
+                    For "{{ opportunity.title }}"
+                {% else %}
+                    All volunteers across your opportunities
+                {% endif %}
+            </p>
+        </div>
+        {% if opportunity %}
+        <a href="{{ url_for('organization.view_opportunity', opportunity_id=opportunity.id) }}" 
+           class="btn btn-outline-primary">
+            <i class="bi bi-arrow-up-right"></i> View Opportunity
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Total Volunteers</h6>
+                            <h3 class="card-title mb-0">{{ stats.total_volunteers }}</h3>
+                        </div>
+                        <i class="bi bi-people-fill display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Approved</h6>
+                            <h3 class="card-title mb-0">{{ stats.approved_volunteers }}</h3>
+                        </div>
+                        <i class="bi bi-check-circle-fill display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Pending</h6>
+                            <h3 class="card-title mb-0">{{ stats.pending_volunteers }}</h3>
+                        </div>
+                        <i class="bi bi-clock-fill display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Completed</h6>
+                            <h3 class="card-title mb-0">{{ stats.completed_volunteers }}</h3>
+                        </div>
+                        <i class="bi bi-flag-fill display-6 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Actions -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="approved" {% if request.args.get('status') == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="rejected" {% if request.args.get('status') == 'rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if request.args.get('status') == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="opportunity" class="form-label">Opportunity</label>
+                    <select class="form-select" id="opportunity" name="opportunity_id">
+                        <option value="">All Opportunities</option>
+                        {% for opp in all_opportunities %}
+                        <option value="{{ opp.id }}" 
+                                {% if request.args.get('opportunity_id')|int == opp.id %}selected{% endif %}>
+                            {{ opp.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="search" name="search" 
+                               placeholder="Search volunteers..." value="{{ request.args.get('search', '') }}">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        {% if request.args %}
+                        <a href="{{ url_for('organization.volunteers', opportunity_id=opportunity.id if opportunity else None) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Volunteers Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-people"></i> Volunteer Signups
+                <span class="badge bg-secondary ms-2">{{ signups|length }}</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if signups %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Volunteer</th>
+                            <th>Opportunity</th>
+                            <th>Signup Date</th>
+                            <th>Status</th>
+                            <th>Hours</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for signup in signups %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        {% if signup.volunteer.user.profile_image %}
+                                        <img src="{{ url_for('static', filename='uploads/' + signup.volunteer.user.profile_image) }}" 
+                                             alt="{{ signup.volunteer.user.full_name }}" 
+                                             class="rounded-circle" width="40" height="40">
+                                        {% else %}
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px;">
+                                            {{ signup.volunteer.user.full_name[0]|upper }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <strong>{{ signup.volunteer.user.full_name }}</strong>
+                                        <div class="text-muted small">{{ signup.volunteer.user.email }}</div>
+                                        {% if signup.volunteer.skills %}
+                                        <div class="small">
+                                            {% for skill in signup.volunteer.skills.split(',')[:2] %}
+                                                <span class="badge bg-info me-1">{{ skill.strip() }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('organization.view_opportunity', opportunity_id=signup.opportunity.id) }}" 
+                                   class="text-decoration-none">
+                                    {{ signup.opportunity.title }}
+                                </a>
+                                <div class="text-muted small">
+                                    {{ signup.opportunity.start_date.strftime('%b %d, %Y') }}
+                                </div>
+                            </td>
+                            <td>
+                                {{ signup.signup_date.strftime('%b %d, %Y') }}
+                                <div class="text-muted small">
+                                    {{ signup.signup_date.strftime('%I:%M %p') }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if signup.status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% elif signup.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                                {% elif signup.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% elif signup.status == 'completed' %}
+                                <span class="badge bg-info">Completed</span>
+                                {% elif signup.status == 'cancelled' %}
+                                <span class="badge bg-secondary">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if signup.hours_worked %}
+                                <strong>{{ signup.hours_worked }}</strong> hours
+                                {% else %}
+                                <span class="text-muted">Not logged</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#viewModal{{ signup.id }}">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    
+                                    {% if signup.status == 'pending' %}
+                                    <div class="btn-group btn-group-sm">
+                                        <form method="POST" 
+                                              action="{{ url_for('organization.approve_signup', signup_id=signup.id) }}"
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-outline-success">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </form>
+                                        <form method="POST" 
+                                              action="{{ url_for('organization.reject_signup', signup_id=signup.id) }}"
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% elif signup.status == 'approved' %}
+                                    <button type="button" class="btn btn-outline-info" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#hoursModal{{ signup.id }}">
+                                        <i class="bi bi-clock"></i>
+                                    </button>
+                                    {% endif %}
+                                    
+                                    {% if signup.status in ['approved', 'completed'] and not signup.hours_worked %}
+                                    <form method="POST" 
+                                          action="{{ url_for('organization.complete_signup', signup_id=signup.id) }}"
+                                          class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success" 
+                                                onclick="return confirm('Mark this volunteer as completed?')">
+                                            <i class="bi bi-flag"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- View Modal -->
+                        <div class="modal fade" id="viewModal{{ signup.id }}" tabindex="-1" 
+                             aria-labelledby="viewModalLabel{{ signup.id }}" aria-hidden="true">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="viewModalLabel{{ signup.id }}">
+                                            Volunteer Details
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-4 text-center">
+                                                {% if signup.volunteer.user.profile_image %}
+                                                <img src="{{ url_for('static', filename='uploads/' + signup.volunteer.user.profile_image) }}" 
+                                                     alt="{{ signup.volunteer.user.full_name }}" 
+                                                     class="rounded-circle mb-3" width="120" height="120">
+                                                {% else %}
+                                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                                     style="width: 120px; height: 120px; font-size: 48px;">
+                                                    {{ signup.volunteer.user.full_name[0]|upper }}
+                                                </div>
+                                                {% endif %}
+                                                <h5>{{ signup.volunteer.user.full_name }}</h5>
+                                                <p class="text-muted">{{ signup.volunteer.user.email }}</p>
+                                                {% if signup.volunteer.phone %}
+                                                <p><i class="bi bi-telephone"></i> {{ signup.volunteer.phone }}</p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-8">
+                                                <h6>Signup Information</h6>
+                                                <table class="table table-sm">
+                                                    <tr>
+                                                        <th width="40%">Opportunity:</th>
+                                                        <td>{{ signup.opportunity.title }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Signup Date:</th>
+                                                        <td>{{ signup.signup_date.strftime('%B %d, %Y at %I:%M %p') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Status:</th>
+                                                        <td>
+                                                            {% if signup.status == 'pending' %}
+                                                            <span class="badge bg-warning">Pending</span>
+                                                            {% elif signup.status == 'approved' %}
+                                                            <span class="badge bg-success">Approved</span>
+                                                            {% elif signup.status == 'rejected' %}
+                                                            <span class="badge bg-danger">Rejected</span>
+                                                            {% elif signup.status == 'completed' %}
+                                                            <span class="badge bg-info">Completed</span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% if signup.notes %}
+                                                    <tr>
+                                                        <th>Notes:</th>
+                                                        <td>{{ signup.notes }}</td>
+                                                    </tr>
+                                                    {% endif %}
+                                                    {% if signup.hours_worked %}
+                                                    <tr>
+                                                        <th>Hours Worked:</th>
+                                                        <td><strong>{{ signup.hours_worked }}</strong> hours</td>
+                                                    </tr>
+                                                    {% endif %}
+                                                </table>
+
+                                                {% if signup.volunteer.skills %}
+                                                <h6 class="mt-3">Skills</h6>
+                                                <div class="mb-3">
+                                                    {% for skill in signup.volunteer.skills.split(',') %}
+                                                        <span class="badge bg-info me-1 mb-1">{{ skill.strip() }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                                {% endif %}
+
+                                                {% if signup.volunteer.bio %}
+                                                <h6 class="mt-3">Bio</h6>
+                                                <p>{{ signup.volunteer.bio }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        {% if signup.status == 'pending' %}
+                                        <form method="POST" 
+                                              action="{{ url_for('organization.approve_signup', signup_id=signup.id) }}"
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-success">Approve</button>
+                                        </form>
+                                        <form method="POST" 
+                                              action="{{ url_for('organization.reject_signup', signup_id=signup.id) }}"
+                                              class="d-inline">
+                                            <button type="submit" class="btn btn-danger">Reject</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hours Modal -->
+                        {% if signup.status == 'approved' %}
+                        <div class="modal fade" id="hoursModal{{ signup.id }}" tabindex="-1" 
+                             aria-labelledby="hoursModalLabel{{ signup.id }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="hoursModalLabel{{ signup.id }}">
+                                            Log Hours for {{ signup.volunteer.user.full_name }}
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form method="POST" 
+                                          action="{{ url_for('organization.log_hours', signup_id=signup.id) }}">
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label for="hours{{ signup.id }}" class="form-label">Hours Worked</label>
+                                                <input type="number" class="form-control" id="hours{{ signup.id }}" 
+                                                       name="hours" step="0.5" min="0.5" required>
+                                                <div class="form-text">
+                                                    Enter the number of hours completed by this volunteer.
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="notes{{ signup.id }}" class="form-label">Notes (Optional)</label>
+                                                <textarea class="form-control" id="notes{{ signup.id }}" 
+                                                          name="notes" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Save Hours</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination %}
+            <div class="card-footer">
+                <nav aria-label="Volunteer navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('organization.volunteers', 
+                                page=pagination.prev_num, 
+                                status=request.args.get('status'),
+                                opportunity_id=request.args.get('opportunity_id'),
+                                search=request.args.get('search')) }}">Previous</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num == pagination.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('organization.volunteers', 
+                                        page=page_num,
+                                        status=request.args.get('status'),
+                                        opportunity_id=request.args.get('opportunity_id'),
+                                        search=request.args.get('search')) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('organization.volunteers', 
+                                page=pagination.next_num,
+                                status=request.args.get('status'),
+                                opportunity_id=request.args.get('opportunity_id'),
+                                search=request.args.get('search')) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+            
+            {% else %}
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-people display-1 text-muted"></i>
+                </div>
+                <h4>No volunteers found</h4>
+                <p class="text-muted">
+                    {% if opportunity %}
+                        No volunteers have signed up for this opportunity yet.
+                    {% else %}
+                        You don't have any volunteer signups yet.
+                    {% endif %}
+                </p>
+                {% if opportunity and opportunity.status == 'open' %}
+                <a href="{{ url_for('organization.view_opportunity', opportunity_id=opportunity.id) }}" 
+                   class="btn btn-primary">
+                    <i class="bi bi-share"></i> Share Opportunity
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    {% if signups and (request.args.get('status') == 'pending' or not request.args.get('status')) %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-lightning"></i> Bulk Actions
+            </h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Approve or reject multiple pending volunteers at once:</p>
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline-success" onclick="bulkApprove()">
+                    <i class="bi bi-check-all"></i> Approve All Pending
+                </button>
+                <button type="button" class="btn btn-outline-danger" onclick="bulkReject()">
+                    <i class="bi bi-x-circle"></i> Reject All Pending
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+function bulkApprove() {
+    if (confirm('Are you sure you want to approve all pending volunteers?')) {
+        const pendingIds = [];
+        document.querySelectorAll('tr').forEach(row => {
+            const statusBadge = row.querySelector('.badge.bg-warning');
+            if (statusBadge && statusBadge.textContent.includes('Pending')) {
+                // Extract signup ID from modal ID
+                const modalId = row.querySelector('[id^="viewModal"]')?.id;
+                if (modalId) {
+                    const id = modalId.replace('viewModal', '');
+                    pendingIds.push(id);
+                }
+            }
+        });
+        
+        if (pendingIds.length > 0) {
+            // Send bulk approval request
+            fetch('{{ url_for("organization.bulk_approve") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ signup_ids: pendingIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+        }
+    }
+}
+
+function bulkReject() {
+    if (confirm('Are you sure you want to reject all pending volunteers?')) {
+        // Similar implementation to bulkApprove
+        alert('Bulk reject feature would be implemented here');
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}
